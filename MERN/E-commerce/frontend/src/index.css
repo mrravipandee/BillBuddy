@@ -1,0 +1,30 @@
+@import url(https://db.onlinewebfonts.com/c/6138beb83221f6eb46ed08543a304d1d?family=Twentieth+Century);
+@import url('https://fonts.googleapis.com/css2?family=Prata&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+
+* {
+    font-family: "Twentieth Century";
+}
+
+.prata-regular {
+    font-family: "Prata", serif;
+}
+
+a.active hr {
+    display: block;
+}
+
+::-webkit-scrollbar {
+    display: none;
+}
+
+@media (max-width: 640px) {
+    a.active {
+        background-color: #000;
+        color: #fff;
+    }
+}
