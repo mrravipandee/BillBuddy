@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DSA Buddy</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'dsa-primary': '#4F46E5',
+                        'dsa-secondary': '#10B981',
+                        'dsa-accent': '#F59E0B',
+                        'dsa-dark': '#1F2937',
+                        'dsa-light': '#F9FAFB'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { 
+            width: 380px; 
+            height: 600px; 
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+        .loading-spinner {
+            border: 2px solid #e5e7eb;
+            border-top: 2px solid #4F46E5;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .fade-in {
+            animation: fadeIn 0.3s ease-in;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="bg-dsa-light">
+    <!-- Header -->
+    <header class="bg-gradient-to-r from-dsa-primary to-blue-600 text-white p-4 shadow-lg">
+        <div class="flex items-center justify-between">
+            <div class="flex items-center space-x-2">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path>
+                </svg>
+                <h1 class="text-lg font-bold">DSA Buddy</h1>
+            </div>
+            <div class="flex items-center space-x-2">
+                <span id="platform-badge" class="px-2 py-1 bg-white bg-opacity-20 rounded-full text-xs hidden">
+                    Unknown
+                </span>
+                <button id="refresh-btn" class="p-1 hover:bg-white hover:bg-opacity-20 rounded transition-colors">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <div class="p-4 space-y-4 max-h-full overflow-y-auto">
+        <!-- Status Indicator -->
+        <div id="status-container" class="hidden">
+            <div id="loading-status" class="flex items-center justify-center p-4 bg-blue-50 rounded-lg border border-blue-200">
+                <div class="loading-spinner mr-3"></div>
+                <span class="text-blue-700">Analyzing problem...</span>
+            </div>
+            <div id="error-status" class="hidden p-4 bg-red-50 rounded-lg border border-red-200">
+                <div class="flex items-center">
+                    <svg class="w-5 h-5 text-red-500 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                    <span class="text-red-700 text-sm">No problem detected. Visit a coding platform!</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Problem Summary Section -->
+        <section class="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
+            <div class="bg-gray-50 px-4 py-3 border-b border-gray-200">
+                <h2 class="text-sm font-semibold text-dsa-dark flex items-center">
+                    <svg class="w-4 h-4 mr-2 text-dsa-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                    </svg>
+                    Problem Summary
+                </h2>
+            </div>
+            <div class="p-4">
+                <div id="problem-title" class="font-medium text-dsa-dark mb-2 hidden"></div>
+                <div id="problem-summary" class="text-sm text-gray-600 leading-relaxed">
+                    Click refresh or visit a coding platform to detect problems...
+                </div>
+            </div>
+        </section>
+
+        <!-- Hints Section -->
+        <section class="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
+            <div class="bg-gray-50 px-4 py-3 border-b border-gray-200">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-sm font-semibold text-dsa-dark flex items-center">
+                        <svg class="w-4 h-4 mr-2 text-dsa-secondary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path>
+                        </svg>
+                        Smart Hints
+                    </h2>
+                    <button id="generate-hints" class="px-3 py-1 bg-dsa-secondary text-white text-xs rounded-full hover:bg-green-600 transition-colors">
+                        Generate
+                    </button>
+                </div>
+            </div>
+            <div class="p-4">
+                <div id="hints" class="space-y-3 text-sm">
+                    <div class="text-gray-500 italic">Generate hints to get started with your solution approach!</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Video Resources Section -->
+        <section class="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
+            <div class="bg-gray-50 px-4 py-3 border-b border-gray-200">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-sm font-semibold text-dsa-dark flex items-center">
+                        <svg class="w-4 h-4 mr-2 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
+                        </svg>
+                        Video Resources
+                    </h2>
+                    <button id="find-videos" class="px-3 py-1 bg-red-500 text-white text-xs rounded-full hover:bg-red-600 transition-colors">
+                        Find Videos
+                    </button>
+                </div>
+            </div>
+            <div class="p-4">
+                <div id="videos" class="space-y-2 text-sm">
+                    <div class="text-gray-500 italic">Click "Find Videos" to discover relevant tutorials!</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Code Snippet Section -->
+        <section class="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
+            <div class="bg-gray-50 px-4 py-3 border-b border-gray-200">
+                <h2 class="text-sm font-semibold text-dsa-dark flex items-center">
+                    <svg class="w-4 h-4 mr-2 text-dsa-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"></path>
+                    </svg>
+                    Code Snippets
+                </h2>
+            </div>
+            <div class="p-4">
+                <div id="code-snippets" class="space-y-3">
+                    <div class="text-gray-500 italic text-sm">Save useful code snippets while solving problems!</div>
+                </div>
+                <div class="mt-4 flex space-x-2">
+                    <button id="save-snippet" class="flex-1 px-4 py-2 bg-dsa-accent text-white text-sm rounded-lg hover:bg-amber-600 transition-colors flex items-center justify-center">
+                        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3-3m0 0l-3 3m3-3v12"></path>
+                        </svg>
+                        Save Snippet
+                    </button>
+                    <button id="view-snippets" class="px-4 py-2 border border-dsa-accent text-dsa-accent text-sm rounded-lg hover:bg-amber-50 transition-colors">
+                        View All
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Quick Actions -->
+        <section class="bg-gradient-to-r from-dsa-primary to-blue-600 rounded-lg p-4 text-white">
+            <h3 class="text-sm font-semibold mb-3">Quick Actions</h3>
+            <div class="grid grid-cols-2 gap-2">
+                <button id="open-sidebar" class="px-3 py-2 bg-white bg-opacity-20 rounded-lg text-xs hover:bg-opacity-30 transition-colors">
+                    📋 Open Sidebar
+                </button>
+                <button id="export-notes" class="px-3 py-2 bg-white bg-opacity-20 rounded-lg text-xs hover:bg-opacity-30 transition-colors">
+                    📤 Export Notes
+                </button>
+            </div>
+        </section>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-gray-50 border-t border-gray-200 p-3 text-center">
+        <p class="text-xs text-gray-500">DSA Buddy v1.0 • Happy Coding! 🚀</p>
+    </footer>
+
+    <script src="popup.js"></script>
+</body>
+</html>

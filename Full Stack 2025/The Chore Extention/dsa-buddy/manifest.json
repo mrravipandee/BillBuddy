@@ -1,0 +1,30 @@
+{
+  "manifest_version": 3,
+  "name": "DSA Buddy",
+  "version": "1.0",
+  "description": "Smart DSA problem assistant: hints, summaries, and videos",
+  "permissions": ["activeTab", "storage", "scripting"],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_icon": "assets/icon.png"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "*://*.leetcode.com/*",
+        "*://*.geeksforgeeks.org/*",
+        "*://*.codeforces.com/*"
+      ],
+      "js": ["contentScript.js"]
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": ["sidebar.html", "sidebar.js", "styles.css"],
+      "matches": ["<all_urls>"]
+    }
+  ]
+}
